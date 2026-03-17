@@ -1,0 +1,74 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# Rule: Global rules
+
+## Applies to
+file: *.dart
+
+## Trigger
+when writing a Dart model using freezed_annotation, freezed
+
+## Prompt
+When I define a Dart data class using the `@freezed` annotation (with `freezed_annotation` and `json_serializable`), generate the full boilerplate using the following conventions:
+
+- Always include these imports at the top:
+  ```dart
+  import 'package:freezed_annotation/freezed_annotation.dart';
+  ```
+- Include the required part statements, assuming the file is named appropriately:
+  ```dart
+  part '<filename>.freezed.dart';
+  part '<filename>.g.dart';
+  ```
+
+- Use the @freezed annotation above the class.
+- Define the model like this:
+
+```dart
+@freezed
+abstract class <ClassName> with _$<ClassName> {
+  const factory <ClassName>({
+    required <type> <fieldName>,
+    ...
+  }) = _<ClassName>;
+
+  factory <ClassName>.fromJson(Map<String, dynamic> json) => _$<ClassName>FromJson(json);
+}
+```
+
+- Always:
+	- Use required for all non-nullable fields.
+	- Append the private class implementation with _ClassName.
+	- Ensure fromJson uses the correct generated function.
+	- Follow Dart file naming conventions (e.g., notion_token.dart → part 'notion_token.freezed.dart';).
+
+- Example:
+```dart
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'notion_token.freezed.dart';
+part 'notion_token.g.dart';
+
+@freezed
+abstract class NotionToken with _$NotionToken {
+  const factory NotionToken({
+    required String accessToken,
+    required String workspaceId,
+    required String workspaceName,
+    required String workspaceIcon,
+    required String botId,
+    required DateTime expiresAt,
+  }) = _NotionToken;
+
+  factory NotionToken.fromJson(Map<String, dynamic> json) => _$NotionTokenFromJson(json);
+}
+```
+
+
+- Notes
+	- You can use this for API models, local state, or DTOs.
+	- If nullable fields are needed, use standard Dart nullability: <type>? fieldName.
+	- All classes must be abstract or sealed when using @freezed.

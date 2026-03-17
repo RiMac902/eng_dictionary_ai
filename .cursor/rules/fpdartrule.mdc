@@ -1,0 +1,98 @@
+---
+description: 
+globs: 
+alwaysApply: false
+---
+# Rule: fpdart_usage
+
+## Applies to
+file: *.dart
+
+## Trigger
+when using functional programming concepts (e.g. Option, Either, TaskEither) from the `fpdart` package
+
+## Prompt
+When I write Dart code using the [`fpdart`](https://pub.dev/packages/fpdart) package, follow these conventions for functional programming:
+
+---
+
+### ✅ Imports
+Always import:
+```dart
+import 'package:fpdart/fpdart.dart';
+```
+
+### ✅ Option (Nullable values with safety)
+- Use Option<T> to wrap values that may or may not exist.
+- Use:
+```dart
+final some = Option.of(42); // Some(42)
+final none = Option<int>.none(); // None()
+```
+
+- Use .match to safely unwrap:
+```dart
+option.match(
+  () => fallbackValue,
+  (value) => useValue(value),
+);
+```
+
+
+### ✅ Either<L, R> (Error handling)
+- Use Either<L, R> for functions that can return failure (Left) or success (Right).
+- Use:
+```dart
+final success = Either.right('OK');
+final failure = Either.left('Error');
+```
+
+- Pattern match:
+```dart
+either.match(
+  (l) => handleFailure(l),
+  (r) => handleSuccess(r),
+);
+```
+
+### ✅ Task / TaskEither (async with functional error handling)
+- For asynchronous computations, use:
+	- Task<T> for pure async
+	- TaskEither<L, R> for async with potential failure
+	- Example:
+```dart
+TaskEither<String, int> fetchNumber() {
+  return TaskEither.tryCatch(
+    () async => 42,
+    (e, _) => 'Error: $e',
+  );
+}
+
+await fetchNumber().match(
+  (l) => print('Fail: $l'),
+  (r) => print('Success: $r'),
+);
+```
+
+### ✅ Common Conventions
+	- Never return null; always prefer Option.none() or Either.left().
+	- Prefer composing functions with .map(), .flatMap(), .chain() instead of if/else.
+	- Avoid using try/catch directly — prefer TaskEither.tryCatch or Either.tryCatch.
+
+### 🔍 Example: Combining Option and Either
+```dart
+Option<int> maybeNumber = Option.of(5);
+
+final Either<String, int> result = maybeNumber.toEither(() => 'No value');
+
+result.match(
+  (l) => print('Error: $l'),
+  (r) => print('Number: $r'),
+);
+```
+
+### Notes
+	- You can convert between Dart types: T? → Option<T>, Future<T> → Task<T>, Future<Either<L, R>> → TaskEither<L, R>.
+	- This rule applies to both synchronous and asynchronous functional use cases.
+
+
